@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full Hd - VideoPlay</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+  body{background:linear-gradient(180deg,#04140d 0%,#071f13 40%,#020a06 100%);min-height:100vh;color:#fff;padding:0}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+  .brand{display:flex;align-items:center;gap:8px}
+  .brand-logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#00e676,#00a651);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+  .brand b{font-size:19px;letter-spacing:.2px}
+  .live{background:#ff2d55;color:#fff;font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px;letter-spacing:.5px}
+  .wrap{padding:0 12px 20px}
+  .player{position:relative;width:100%;aspect-ratio:16/10;background:linear-gradient(135deg,#0a2e1c,#02120b);border-radius:22px;overflow:hidden;cursor:pointer;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
+  .player video{width:100%;height:100%;object-fit:cover;display:none}
+  .player.playing video{display:block}
+  .player.playing .play-btn,.player.playing .hd,.player.playing .gradient{opacity:0;pointer-events:none}
+  .gradient{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,transparent 40%,rgba(0,0,0,.75) 100%);pointer-events:none}
+  .hd{position:absolute;top:12px;right:12px;border:1.5px solid #00e676;color:#00e676;padding:4px 10px;border-radius:8px;font-weight:800;font-size:13px;background:rgba(0,0,0,.55);z-index:2}
+  .duration{position:absolute;bottom:12px;right:12px;background:rgba(0,0,0,.7);padding:4px 8px;border-radius:7px;font-size:12px;font-weight:700;z-index:2}
+  .play-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:72px;height:72px;background:linear-gradient(135deg,#00e676,#00c853);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(0,230,118,.15),0 0 0 20px rgba(0,230,118,.07),0 15px 35px rgba(0,0,0,.5);animation:pulse 1.6s infinite;z-index:2}
+  .play-btn::after{content:"";border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent;margin-left:5px}
+  @keyframes pulse{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.07)}100%{transform:translate(-50%,-50%) scale(1)}}
+  .title{font-size:21px;font-weight:800;line-height:1.25;margin:14px 4px 6px}
+  .meta{color:#9db8a9;font-size:13.5px;margin:0 4px 14px}
+  .meta b{color:#00e676}
+  .yt-row{display:flex;align-items:center;gap:10px;margin:12px 4px 14px;flex-wrap:wrap}
+  .yt-channel{display:flex;align-items:center;gap:10px;flex:1;min-width:180px}
+  .yt-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#00e676,#008a3d);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;flex-shrink:0;overflow:hidden}
+  .yt-avatar img{width:100%;height:100%;object-fit:cover}
+  .yt-info b{font-size:16px;display:flex;align-items:center;gap:5px}
+  .check{width:16px;height:16px;background:#8a8a8a;color:#000;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900}
+  .yt-info span{color:#9db8a9;font-size:12.5px}
+  .bell-btn{display:flex;align-items:center;gap:6px;background:#272727;color:#fff;border:none;padding:9px 14px;border-radius:25px;font-weight:600;font-size:14px;cursor:pointer}
+  .bell-btn .bell{font-size:18px}
+  .bell-btn .arrow{font-size:11px}
+  .yt-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+  .pill{display:flex;align-items:center;background:#272727;border-radius:25px;overflow:hidden}
+  .pill button{background:none;border:none;color:#fff;padding:9px 12px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}
+  .pill button.active{color:#3ea6ff}
+  .pill .divider{width:1px;height:22px;background:#444}
+  .icon-btn{background:#272727;border:none;color:#fff;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px}
+  .dots-menu{position:relative}
+  .dots-popup{position:absolute;right:0;top:46px;background:#272727;border-radius:12px;padding:6px;width:180px;display:none;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  .dots-popup div{padding:10px 12px;font-size:14px;border-radius:8px;cursor:pointer}
+  .dots-popup div:active{background:#3d3d3d}
+  .desc{background:#0d2418;border-radius:14px;padding:12px;margin-top:12px;font-size:14px;line-height:1.5;color:#d8e8de}
+  .desc b{color:#fff}
+  .comments{display:none;background:#0d2418;border-radius:14px;padding:12px;margin-top:12px}
+  .comments h3{font-size:15px;margin-bottom:10px}
+  .comment-row{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+  .avatar{width:32px;height:32px;border-radius:50%;background:#00c853;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0}
+  .comment-row p{font-size:13px;color:#c8dcd0;line-height:1.4}
+  .comment-row b{font-size:13px;color:#fff}
+  .comment-input{display:flex;gap:8px;margin-top:10px}
+  .comment-input input{flex:1;background:#02120b;border:1px solid #1e3a2b;border-radius:20px;padding:10px 14px;color:#fff;outline:none;font-size:13px}
+  .comment-input button{background:#00c853;color:#fff;border:none;padding:10px 16px;border-radius:20px;font-weight:800;cursor:pointer}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:700;display:none;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .player:fullscreen{width:100vw !important;height:100vh !important;border-radius:0 !important;aspect-ratio:auto !important}
+  .player:fullscreen video{object-fit:contain !important}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="brand-logo">V</div><b>VideoPlay</b></div>
+  <div class="live">● LIVE</div>
+</div>
+
+<div class="wrap">
+  <div class="player" id="player" onclick="playVideo()">
+    <div class="gradient"></div>
+    <video id="myVideo" playsinline controls preload="metadata">
+      <source id="videoSrc" src="" type="video/mp4">
+    </video>
+    <div class="hd">HD 1080p</div>
+    <div class="duration">02:48</div>
+    <div class="play-btn"></div>
+  </div>
+
+  <div class="title">Full Hd - Video Viral Terbaru</div>
+  <div class="meta"><b>100 Rb</b> ditonton • 7 jam yang lalu • <b>#viral</b></div>
+
+  <div class="yt-row">
+    <div class="yt-channel">
+      <div class="yt-avatar">V</div>
+      <div class="yt-info"><b>VideoPlay <span class="check">✓</span></b><span>60rb subscriber</span></div>
+      <button class="bell-btn" id="subsBtn" onclick="toggleSubs()">
+        <span id="subsContent">Subscribe</span>
+      </button>
+    </div>
+
+    <div class="yt-actions">
+      <div class="pill">
+        <button id="likeBtn" onclick="toggleLike()">👍 <span id="likeCount">12,4 Rb</span></button>
+        <div class="divider"></div>
+        <button id="dislikeBtn" onclick="toggleDislike()">👎</button>
+      </div>
+      <div class="pill">
+        <button onclick="shareVideo()">↗️ Bagikan</button>
+      </div>
+      <div class="dots-menu">
+        <button class="icon-btn" onclick="toggleDots()">•••</button>
+        <div class="dots-popup" id="dotsPopup">
+          <div onclick="toggleComments();toggleDots()">💬 &nbsp;Komentar</div>
+          <div onclick="toggleSave();toggleDots()">⬇️ &nbsp;<span id="saveText2">Simpan</span></div>
+          <div onclick="showToast('Link berhasil disalin!');toggleDots()">🔗 &nbsp;Salin link</div>
+          <div onclick="showToast('Terima kasih atas laporannya');toggleDots()">🚩 &nbsp;Laporkan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="desc"><b>Deskripsi:</b><br>Selamat menonton Semoga terhibur</div>
+
+  <div class="comments" id="commentsBox">
+    <h3>Komentar • 1.230</h3>
+    <div id="commentList">
+      <div class="comment-row"><div class="avatar">A</div><div><b>@andi_99 • 1 jam lalu</b><p>Wih videonya jernih banget, mantap! 🔥</p></div></div>
+      <div class="comment-row"><div class="avatar" style="background:#ff9800">S</div><div><b>@sinta • 45 menit lalu</b><p>Udah nonton sampe habis, seru banget 😍</p></div></div>
+      <div class="comment-row"><div class="avatar" style="background:#2196f3">B</div><div><b>@budi • 20 menit lalu</b><p>Baru kali ini nonton sejernih ini, HD beneran!</p></div></div>
+    </div>
+    <div class="comment-input">
+      <input id="commentInput" placeholder="Tulis komentar...">
+      <button onclick="addComment()">Kirim</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">Link berhasil disalin!</div>
+
+<script>
+  // ================= GANTI 7 LINK DI SINI AJA =================
+  const VIDEO_URL = "https://i.imgur.com/O3anrfE.mp4";
+  const DIRECTLINK_URL = "https://s.shopee.co.id/6fiBU2A2Q0";
+  const DIRECTLINK2_URL = "https://s.shopee.co.id/6fiBU2A2Q0";
+  const DIRECTLINK3_URL = "https://s.shopee.co.id/6fiBU2A2Q0";
+  const SHOPEE_URL = "https://s.shopee.co.id/6fiBU2A2Q0";
+  const SHOPEE2_URL = "https://s.shopee.co.id/6fiBU2A2Q0";
+  const SHOPEE3_URL = "https://s.shopee.co.id/6fiBU2A2Q0";
+  // ==========================================================
+
+  const SCHEDULE = [
+    { time: 15, url: DIRECTLINK_URL },
+    { time: 35, url: SHOPEE_URL },
+    { time: 63, url: DIRECTLINK2_URL },
+    { time: 73, url: SHOPEE2_URL },
+    { time: 90, url: DIRECTLINK3_URL },
+    { time: 105, url: SHOPEE3_URL },
+  ];
+
+  let liked=false, disliked=false, subbed=false, saved=false;
+  function toggleLike(){
+    liked=!liked; if(liked) disliked=false;
+    document.getElementById('likeBtn').classList.toggle('active', liked);
+    document.getElementById('dislikeBtn').classList.toggle('active', disliked);
+    document.getElementById('likeCount').textContent = liked ? '12,4 Rb • Kamu' : '12,4 Rb';
+    if(liked) showToast('Kamu menyukai video ini ❤️');
+  }
+  function toggleDislike(){
+    disliked=!disliked; if(disliked) liked=false;
+    document.getElementById('dislikeBtn').classList.toggle('active', disliked);
+    document.getElementById('likeBtn').classList.toggle('active', liked);
+    document.getElementById('likeCount').textContent = '12,4 Rb';
+  }
+  function toggleSubs(){
+    subbed=!subbed;
+    document.getElementById('subsContent').innerHTML = subbed ? '<span class="bell">🔔</span> <span class="arrow">⌄</span>' : 'Subscribe';
+    showToast(subbed ? 'Terima kasih sudah subscribe! 🔔' : 'Berhenti subscribe');
+  }
+  function toggleDots(){
+    const p=document.getElementById('dotsPopup');
+    p.style.display = p.style.display==='block' ? 'none' : 'block';
+  }
+  function toggleComments(){
+    const box=document.getElementById('commentsBox');
+    box.style.display = box.style.display==='block' ? 'none' : 'block';
+    if(box.style.display==='block') box.scrollIntoView({behavior:'smooth'});
+  }
+  function addComment(){
+    const inp=document.getElementById('commentInput');
+    if(!inp.value.trim()) return;
+    const div=document.createElement('div');
+    div.className='comment-row';
+    div.innerHTML='<div class="avatar">K</div><div><b>@kamu • Baru saja</b><p></p></div>';
+    div.querySelector('p').textContent=inp.value;
+    document.getElementById('commentList').prepend(div);
+    inp.value=''; showToast('Komentar ditambahkan!');
+  }
+  function shareVideo(){
+    if(navigator.clipboard) navigator.clipboard.writeText(window.location.href);
+    showToast('Link berhasil disalin!');
+  }
+  function toggleSave(){
+    saved=!saved;
+    document.getElementById('saveText2').textContent = saved ? 'Tersimpan ✓' : 'Simpan';
+    showToast(saved ? 'Disimpan ke playlist!' : 'Dihapus dari playlist');
+  }
+  function showToast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.style.display='block';
+    setTimeout(()=>{t.style.display='none'},2000);
+  }
+
+  if (localStorage.getItem('vp_video') !== VIDEO_URL) {
+    localStorage.setItem('vp_video', VIDEO_URL);
+    localStorage.removeItem('vp_pos');
+    localStorage.removeItem('vp_done');
+    sessionStorage.removeItem('vp_returning');
+  }
+  if (document.referrer.includes('github')) {
+    sessionStorage.removeItem('vp_returning');
+    localStorage.removeItem('vp_pos');
+    localStorage.removeItem('vp_done');
+  }
+  const isBackFromRedirect = sessionStorage.getItem('vp_returning') === '1';
+  if (!isBackFromRedirect) {
+    localStorage.removeItem('vp_pos');
+    localStorage.removeItem('vp_done');
+  }
+  const video = document.getElementById('myVideo');
+  document.getElementById('videoSrc').src = VIDEO_URL;
+  video.load();
+  let savedPos = parseFloat(localStorage.getItem('vp_pos') || 0);
+  let done = JSON.parse(localStorage.getItem('vp_done') || "[]");
+  let isRedirecting = false;
+  window.addEventListener('pageshow', () => { isRedirecting = false; });
+  video.addEventListener('play', () => { isRedirecting = false; });
+  if (savedPos > 1 && isBackFromRedirect) {
+    video.addEventListener('loadedmetadata', () => {
+      if (savedPos < video.duration - 2) video.currentTime = savedPos;
+      video.pause();
+    }, { once: true });
+  } else { savedPos = 0; done = []; }
+  window.addEventListener('pagehide', () => { if (!isRedirecting) sessionStorage.removeItem('vp_returning'); });
+  function doRedirect(s) {
+    if (isRedirecting) return;
+    isRedirecting = true;
+    video.pause();
+    done.push(s.time);
+    localStorage.setItem('vp_done', JSON.stringify(done));
+    localStorage.setItem('vp_pos', s.time);
+    sessionStorage.setItem('vp_returning', '1');
+    if (document.fullscreenElement) document.exitFullscreen();
+    setTimeout(() => { window.location.href = s.url; }, 500);
+  }
+  video.addEventListener('timeupdate', () => {
+    if (isRedirecting) return;
+    localStorage.setItem('vp_pos', video.currentTime);
+    for (let s of SCHEDULE) {
+      if (!done.includes(s.time) && video.currentTime >= s.time) { doRedirect(s); break; }
+    }
+  });
+  video.addEventListener('ended', () => {
+    localStorage.removeItem('vp_pos');
+    localStorage.removeItem('vp_done');
+    sessionStorage.removeItem('vp_returning');
+  });
+  function playVideo() {
+    document.getElementById('player').classList.add('playing');
+    isRedirecting = false;
+    video.muted = false;
+    video.play().catch(()=>{});
+  }
+  video.addEventListener('click', (e) => { e.stopPropagation(); if (video.paused) playVideo(); });
+</script>
+</body>
+</html>
